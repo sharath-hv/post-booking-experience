@@ -401,7 +401,7 @@ export function ConciergeTurnShell({
 
   return (
     <div className={styles.relative_8}>
-      <ExperienceBackdrop />
+      <ExperienceBackdrop className={styles.backdropSurface} />
 
       {/* Floats above both layers; morphs expand → close while the manage layer is up. */}
       {showMenu ? (

@@ -10,7 +10,6 @@ import { BookingCarCardDetails } from "@/components/molecules/card/BookingCarCar
 import {
   BOOKING_CAR_CARD_SHELL_CLASS,
   BOOKING_CAR_HERO_HEIGHT_CLASS,
-  BOOKING_CAR_HERO_HEIGHT_VIN_CLASS,
   BOOKING_CAR_SUMMARY_PANEL_CLASS,
   BOOKING_CAR_SUMMARY_PANEL_OVER_HERO_CLASS,
   BOOKING_CAR_SUMMARY_PANEL_POSITION_CLASS,
@@ -211,26 +210,23 @@ export function BookingCelebrationSuccessScreen({
                 className={cn(styles.relative_15, BOOKING_CAR_CARD_SHELL_CLASS)}
                 delay={0.6}
               >
-                <div
-                  className={cn(styles.relative_3_0, showVehicleIdentification
-                      ? BOOKING_CAR_HERO_HEIGHT_VIN_CLASS
-                      : BOOKING_CAR_HERO_HEIGHT_CLASS)}
-                >
-                  {showVehicleIdentification ? <BookingCarCardBackdrop /> : null}
+                {showVehicleIdentification ? <BookingCarCardBackdrop /> : null}
+                <div className={cn(styles.relative_3_0, BOOKING_CAR_HERO_HEIGHT_CLASS)}>
                   <BookingCarSummaryCardVisualStage showBackdrop={!showVehicleIdentification} />
-                  <div
-                    className={
-                      showVehicleIdentification
-                        ? cn(BOOKING_CAR_SUMMARY_PANEL_OVER_HERO_CLASS, BOOKING_CAR_SUMMARY_PANEL_CLASS)
-                        : cn(BOOKING_CAR_SUMMARY_PANEL_POSITION_CLASS, BOOKING_CAR_SUMMARY_PANEL_CLASS)
-                    }
-                  >
+                  {showVehicleIdentification ? null : (
+                    <div className={cn(BOOKING_CAR_SUMMARY_PANEL_POSITION_CLASS, BOOKING_CAR_SUMMARY_PANEL_CLASS)}>
+                      <BookingCarCardDetails />
+                    </div>
+                  )}
+                </div>
+                {showVehicleIdentification ? (
+                  <div className={cn(BOOKING_CAR_SUMMARY_PANEL_OVER_HERO_CLASS, BOOKING_CAR_SUMMARY_PANEL_CLASS)}>
                     <BookingCarCardDetails
-                      engineNo={showVehicleIdentification ? vehicleEngineNo : undefined}
-                      chassisNo={showVehicleIdentification ? vehicleChassisNo : undefined}
+                      engineNo={vehicleEngineNo}
+                      chassisNo={vehicleChassisNo}
                     />
                   </div>
-                </div>
+                ) : null}
               </RevealStagger>
             ) : (
               <RevealStagger

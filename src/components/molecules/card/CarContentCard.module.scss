@@ -1,11 +1,12 @@
 /* Component styles */
 
+/* Backdrop art is 960×1086. At a 320px card it is 362px tall — the mobile frame.
+   Wider cards scale that same frame (100cqw / 320) instead of cropping the ceiling. */
 .pointer_events_none_0 {
   pointer-events: none;
   position: absolute;
   inset-inline: 0px;
   top: -1px;
-  height: 362px;
   overflow: hidden;
 }
 
@@ -24,10 +25,10 @@
 .absolute_3 {
   position: absolute;
   left: calc(1 / 2 * 100%);
-  top: calc(var(--spacing) * 10);
+  top: calc(100cqw * 40 / 320);
   z-index: 2;
-  height: 85px;
-  width: 150px;
+  height: calc(100cqw * 85 / 320);
+  width: calc(100cqw * 150 / 320);
   --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
   translate: var(--tw-translate-x) var(--tw-translate-y);
   overflow: hidden;
@@ -38,7 +39,6 @@
   margin-inline: auto;
   height: 100%;
   width: 100%;
-  max-width: 150px;
 }
 
 .object_contain_5 {
@@ -66,10 +66,12 @@
   border-style: var(--tw-border-style);
   border-width: 1px;
   border-color: rgba(255, 255, 255, 0.9);
+  container-type: inline-size;
+  container-name: car-card;
 }
 
 .bookingCarHeroHeight {
-  height: 244px;
+  height: calc(100cqw * 244 / 320);
 }
 
 .bookingCarHeroHeightVin {
@@ -105,6 +107,6 @@
   position: relative;
   z-index: 10;
   margin-inline: calc(var(--spacing) * 2);
-  margin-top: calc(var(--spacing) * -24);
+  margin-top: calc(100cqw * -96 / 320);
   margin-bottom: calc(var(--spacing) * 2);
 }

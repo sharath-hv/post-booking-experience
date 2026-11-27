@@ -115,6 +115,11 @@
   background-color: #E7EDF9;
 }
 
+/* Same surface as the turn, full viewport, so the aurora has no seam beside the 640px column. */
+.backdropSurface {
+  background-color: #E7EDF9;
+}
+
 .pointer_events_none_9 {
   pointer-events: none;
   position: fixed;
@@ -180,11 +185,6 @@
   padding-inline: calc(var(--spacing) * 5);
   padding-top: calc(var(--spacing) * 12);
   padding-bottom: max(16px, env(safe-area-inset-bottom));
-  background-image: linear-gradient(
-    to top,
-    #f1f5fd 55%,
-    rgba(241, 245, 253, 0)
-  );
 }
 
 .mb_3_18 {
@@ -246,6 +246,11 @@
   bottom: 0px;
   z-index: 20;
   transform-origin: bottom;
+  background-image: linear-gradient(
+    to top,
+    #f1f5fd 55%,
+    rgba(241, 245, 253, 0)
+  );
 }
 
 .flex_33 {

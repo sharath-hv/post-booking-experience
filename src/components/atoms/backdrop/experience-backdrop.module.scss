@@ -1,14 +1,9 @@
-/* Viewport-fixed backdrop, capped to the app shell width. */
+/* Viewport-fixed backdrop. Full desktop width; page content stays in the 640px column. */
 
 .root {
   pointer-events: none;
   position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 50%;
+  inset: 0;
   z-index: 0;
-  width: 100%;
-  max-width: 640px;
-  transform: translateX(-50%);
   overflow: hidden;
 }

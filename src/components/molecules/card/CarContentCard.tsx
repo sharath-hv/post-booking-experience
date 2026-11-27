@@ -41,7 +41,7 @@ export function BookingCarCardBackdrop() {
       aria-hidden
       className={styles.pointer_events_none_0}
     >
-      {/* Scale by width only — top edge stays fixed as the card grows wider. */}
+      {/* Width sets the scale. The stage height tracks it so the showroom crop stays the mobile frame. */}
       <Image
         src={BOOKING_CONFIRMED_ASSETS.cardBackdrop}
         alt=""
@@ -157,12 +157,12 @@ export function CarContentCard({
   }
 
   return (
-    <div
-      className={cn(BOOKING_CAR_CARD_SHELL_CLASS, styles.w_full_7, BOOKING_CAR_HERO_HEIGHT_CLASS)}
-    >
-      <BookingCarSummaryCardVisualStage carCutoutSrc={carCutoutSrc} />
-      <div className={cn(BOOKING_CAR_SUMMARY_PANEL_POSITION_CLASS, BOOKING_CAR_SUMMARY_PANEL_CLASS)}>
-        {details}
+    <div className={cn(BOOKING_CAR_CARD_SHELL_CLASS, styles.w_full_7)}>
+      <div className={cn(styles.relative_0, BOOKING_CAR_HERO_HEIGHT_CLASS)}>
+        <BookingCarSummaryCardVisualStage carCutoutSrc={carCutoutSrc} />
+        <div className={cn(BOOKING_CAR_SUMMARY_PANEL_POSITION_CLASS, BOOKING_CAR_SUMMARY_PANEL_CLASS)}>
+          {details}
+        </div>
       </div>
     </div>
   );

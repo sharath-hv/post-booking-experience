@@ -184,7 +184,7 @@
   position: relative;
   z-index: 10;
   margin-inline: calc(var(--spacing) * 2);
-  margin-top: calc(var(--spacing) * -24);
+  margin-top: calc(100cqw * -96 / 320);
   margin-bottom: calc(var(--spacing) * 2);
 }
 
