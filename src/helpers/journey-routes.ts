@@ -53,6 +53,8 @@ export const JOURNEY_PATHS = {
     keepingDate: "/car-allocation/keeping-date",
     confirmed: "/car-allocation/confirmed",
     failed: "/car-allocation/failed",
+    /** Express miss — confirm standard delivery and price before partner search. */
+    standardDeliveryConfirm: "/car-allocation/failed/confirm",
     /** Express demo — selected variant discontinued; no standard-delivery out. */
     variantUnavailable: "/car-allocation/variant-unavailable",
     /** Decision SLA timed out on allocation remediation. */
@@ -81,6 +83,8 @@ export const JOURNEY_PATHS = {
     rto: "/delivery/rto",
     rtoAdditionalDocuments: "/delivery/rto/additional-documents",
     schedule: "/delivery/schedule",
+    /** Change a locked pickup — same picker, with the current slot. */
+    scheduleReschedule: "/delivery/schedule/reschedule",
   },
 } as const;
 

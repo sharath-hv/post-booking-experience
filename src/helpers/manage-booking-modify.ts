@@ -108,6 +108,7 @@ const CAR_PAYMENT_STARTED_PATHS = new Set<string>([
   "/payment/choose-insurance-tenure",
   "/payment/insurance-premium-success",
   "/delivery/schedule",
+  "/delivery/schedule/reschedule",
   "/delivery/rto",
   "/delivery/rto/additional-documents",
   "/delivery/insurance-prep",

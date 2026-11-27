@@ -25,6 +25,8 @@ type ModifySelectionReviewSelectionCardProps = {
   onEditDelivery: () => void;
   /** When false, delivery row has no edit control (non-express colours). */
   showDeliveryEdit?: boolean;
+  /** When false, colour row has no edit control (confirm-only, not a change). */
+  showColourEdit?: boolean;
   /** Overrides default Hyundai Creta title (different-car flow). */
   carTitle?: string;
   /** Overrides default variant subtitle (variant / different-car flow). */
@@ -70,6 +72,7 @@ export function ModifySelectionReviewSelectionCard({
   onEditColour,
   onEditDelivery,
   showDeliveryEdit = true,
+  showColourEdit = true,
   carTitle,
   carVariant,
   onEditVariant,
@@ -141,7 +144,9 @@ export function ModifySelectionReviewSelectionCard({
         <div className={styles.mt_2_15}>
           <span className={styles.shrink_0_13}>Colour:</span>
           <span className={styles.text_xs_14}>{colourName}</span>
-          <EditLinkButton label="Change colour" onClick={onEditColour} />
+          {showColourEdit ? (
+            <EditLinkButton label="Change colour" onClick={onEditColour} />
+          ) : null}
         </div>
 
         <div className={styles.mt_2_16}>

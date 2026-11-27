@@ -64,6 +64,10 @@ function CollapsiblePriceRow({
 
 type ModifySelectionReviewPaymentSummaryProps = {
   summary: ModifySelectionReviewPaySummary;
+  /** Replaces the booking-update hint under the ACKO Drive price. */
+  hint?: string;
+  /** Open the line-item breakup on first paint. */
+  breakupInitiallyOpen?: boolean;
 };
 
 /**
@@ -71,8 +75,10 @@ type ModifySelectionReviewPaymentSummaryProps = {
  */
 export function ModifySelectionReviewPaymentSummary({
   summary,
+  hint = MODIFY_SELECTION_REVIEW_PAY_CAR_PRICE_HINT,
+  breakupInitiallyOpen = false,
 }: ModifySelectionReviewPaymentSummaryProps) {
-  const [breakupOpen, setBreakupOpen] = useState(false);
+  const [breakupOpen, setBreakupOpen] = useState(breakupInitiallyOpen);
   const [otherChargesOpen, setOtherChargesOpen] = useState(true);
 
   return (
@@ -101,7 +107,7 @@ export function ModifySelectionReviewPaymentSummary({
             />
           </span>
           <span className={styles.summaryHint}>
-            {MODIFY_SELECTION_REVIEW_PAY_CAR_PRICE_HINT}
+            {hint}
           </span>
         </button>
 

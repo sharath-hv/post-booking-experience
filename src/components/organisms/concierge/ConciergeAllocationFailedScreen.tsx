@@ -8,7 +8,6 @@ import { AllocationDecisionDeadlineFootnote } from "@/components/organisms/conci
 import { ConciergeTurnShell } from "@/components/organisms/ConciergeTurnShell";
 import { writeChangeEntryStage } from "@/constants/change-policy";
 import { writeConciergeEcho } from "@/lib/concierge/echo";
-import { writeExperienceFlow } from "@/helpers/experience-flow";
 import {
   BOOKING_STANDARD_DELIVERY_LINE,
   splitBookingDeliveryLine,
@@ -126,9 +125,7 @@ export function ConciergeAllocationFailedScreen({
 
   const onContinue = useCallback(() => {
     if (choice === "standard_delivery") {
-      writeExperienceFlow("standard");
-      writeConciergeEcho("I'll wait for standard delivery");
-      router.push(JOURNEY_PATHS.booking.accepted);
+      router.push(JOURNEY_PATHS.carAllocation.standardDeliveryConfirm);
       return;
     }
     if (choice === "different_car") {

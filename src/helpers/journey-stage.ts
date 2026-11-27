@@ -50,6 +50,7 @@ export function isVehicleRegistrationAvailable(pathname: string): boolean {
   const path = normalizeAppPathname(pathname);
   return (
     path === "/delivery/schedule" ||
+    path === JOURNEY_PATHS.delivery.scheduleReschedule ||
     path === "/payment/car-delivery-schedule" ||
     path.includes("car-delivery-schedule")
   );
@@ -227,6 +228,9 @@ function exactCarNowDetail(pathname: string, flow?: ExperienceFlow): string {
   if (path === "/booking/accepted") {
     return "Share the one-time code when our partner calls";
   }
+  if (path === JOURNEY_PATHS.carAllocation.standardDeliveryConfirm) {
+    return "Confirm the standard-delivery price before I lock it";
+  }
   if (
     path === "/car-allocation/failed" ||
     path === "/car-allocation/variant-unavailable"
@@ -302,6 +306,7 @@ function waitingFocusLabel(pathname: string, nowStepTitle?: string): string {
   }
   if (
     path === "/delivery/schedule" ||
+    path === JOURNEY_PATHS.delivery.scheduleReschedule ||
     path.includes("car-delivery-schedule")
   ) {
     return "delivery date";

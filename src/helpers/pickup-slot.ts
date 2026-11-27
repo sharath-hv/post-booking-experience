@@ -11,6 +11,11 @@ export function formatPickupDeliveryLine(day: string, timeRange: string): string
   return `Pickup ${day} · ${timeRange}`;
 }
 
+export type LockedPickupSlot = {
+  day: string;
+  timeRange: string;
+};
+
 export function readLockedPickupDeliveryLine(): string | null {
   if (typeof window === "undefined") return null;
   try {
@@ -19,6 +24,19 @@ export function readLockedPickupDeliveryLine(): string | null {
   } catch {
     return null;
   }
+}
+
+/** Day and window behind {@link readLockedPickupDeliveryLine}. */
+export function readLockedPickupSlot(): LockedPickupSlot | null {
+  const line = readLockedPickupDeliveryLine();
+  if (line == null || !line.startsWith("Pickup ")) return null;
+  const rest = line.slice("Pickup ".length);
+  const sep = rest.indexOf(" · ");
+  if (sep <= 0) return null;
+  const day = rest.slice(0, sep);
+  const timeRange = rest.slice(sep + " · ".length);
+  if (day.length === 0 || timeRange.length === 0) return null;
+  return { day, timeRange };
 }
 
 export function writeLockedPickupDeliveryLine(line: string): void {
