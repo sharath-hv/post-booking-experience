@@ -39,8 +39,12 @@ import {
   normalizeAppPathname,
   resolveJourneyPhase,
 } from "@/helpers/journey-routes";
-import { isVehicleRegistrationAvailable } from "@/helpers/journey-stage";
-import { readLockedPickupDeliveryLine } from "@/helpers/pickup-slot";
+import {
+  isCarDelivered,
+  isTemporaryRegistration,
+  isVehicleRegistrationAvailable,
+} from "@/helpers/journey-stage";
+import { readLockedPickupDeliveryLine, readLockedPickupSlot } from "@/helpers/pickup-slot";
 import {
   readPostLockChangesUsed,
   writeChangeEntryStage,
@@ -351,19 +355,29 @@ export function ManageBookingCarCard({
     typeof readActiveBookingSnapshot
   >>(null);
   const [pickupLine, setPickupLine] = useState<string | null>(null);
+  const [deliveredLine, setDeliveredLine] = useState<string | null>(null);
 
   useEffect(() => {
-    setActiveBooking(readActiveBookingSnapshot());
-    setPickupLine(readLockedPickupDeliveryLine());
+    const read = () => {
+      setActiveBooking(readActiveBookingSnapshot());
+      setPickupLine(readLockedPickupDeliveryLine());
+      const slot = readLockedPickupSlot();
+      setDeliveredLine(slot != null ? `Delivered on ${slot.day}` : "Delivered");
+    };
+    read();
+    window.addEventListener("pbe-pickup-slot", read);
+    return () => window.removeEventListener("pbe-pickup-slot", read);
   }, []);
 
   const baseDetails =
     activeBooking != null ? activeBookingCardDetails(activeBooking) : undefined;
   const usePickupLine =
     isVehicleRegistrationAvailable(pathname) && pickupLine != null;
-  const cardDetails = usePickupLine
-    ? { ...baseDetails, deliveryLine: pickupLine }
-    : baseDetails;
+  const cardDetails = isCarDelivered(pathname)
+    ? { ...baseDetails, deliveryLine: deliveredLine ?? "Delivered" }
+    : usePickupLine
+      ? { ...baseDetails, deliveryLine: pickupLine }
+      : baseDetails;
 
   return (
     <CarContentCard
@@ -392,9 +406,10 @@ export function ManageBookingSections({
 }: ManageBookingSectionsProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const showReg =
-    showVehicleRegistration || isVehicleRegistrationAvailable(pathname);
   const searchParams = useSearchParams();
+  const showReg =
+    !isTemporaryRegistration(searchParams) &&
+    (showVehicleRegistration || isVehicleRegistrationAvailable(pathname));
   const confirmedLoanPlan = useMemo(
     () => parseConfirmedLoanPlan(searchParams, pathname),
     [searchParams, pathname],

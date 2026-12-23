@@ -1,4 +1,4 @@
-import shiviAvatar from "@/assets/Shivi image.png";
+import sidAvatar from "@/assets/Sid.png";
 import { Avatar } from "@/components/atoms/media/Avatar";
 import { cn } from "@/utils/utils";
 
@@ -10,15 +10,15 @@ export type ShiviHeaderProps = {
   className?: string;
 };
 
-/** Avatar + “Shivi · ACKO Drive”. */
+/** Avatar + “Sid · ACKO Drive”. */
 export function ShiviHeader({
-  name = "Shivi",
+  name = "Sid",
   affiliation = "ACKO Drive",
   className,
 }: ShiviHeaderProps) {
   return (
     <div className={cn(styles.identity, className)}>
-      <Avatar src={shiviAvatar} size={32} priority />
+      <Avatar src={sidAvatar} size={32} priority />
       <div className={styles.metaRow}>
         <span className={styles.name}>{name}</span>
         <span aria-hidden className={styles.meta}>

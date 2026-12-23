@@ -94,6 +94,13 @@ export type ConciergeTurn = {
    * Defaults to `you` when the turn has replies (user action), else `shivi`.
    */
   dateHolder?: "you" | "shivi";
+  /**
+   * Arrives pill label when this turn has a locked pickup — “7 Jun”.
+   * Omit to keep the journey estimate.
+   */
+  arrivalDate?: string;
+  /** Prefix on the date pill. Delivered turns use “Delivered on”. */
+  dateLabel?: string;
   /** Short prompt before “Request a call-back” (e.g. “Stuck?”). Presence shows the row. */
   callLabel?: string;
   /** Extra quiet control under the replies (e.g. delivery-timeline sheet trigger). */
@@ -186,25 +193,35 @@ function resolveTurnDateHolder(
 function DeliveryDatePill({
   holder,
   onClick,
+  dateOverride,
+  label = "Arrives",
 }: {
   holder: "you" | "shivi";
   onClick: () => void;
+  dateOverride?: string;
+  label?: string;
 }) {
-  const [date, setDate] = useState<string | null>(null);
+  const [date, setDate] = useState<string | null>(dateOverride ?? null);
 
   useEffect(() => {
-    setDate(getDeliveryDateShort(readExperienceFlow()));
-  }, []);
+    setDate(dateOverride ?? getDeliveryDateShort(readExperienceFlow()));
+  }, [dateOverride]);
 
   if (!date) return null;
 
-  const statusPhrase = holder === "you" ? "Waiting on you" : "On track";
+  const delivered = label !== "Arrives";
+  const statusPhrase = delivered
+    ? "Delivered"
+    : holder === "you"
+      ? "Waiting on you"
+      : "On track";
+  const arrivesPhrase = delivered ? `${label} ${date}` : `Car arrives ${date}`;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Car arrives ${date}. ${statusPhrase}. View purchase status.`}
+      aria-label={`${arrivesPhrase}. ${statusPhrase}. View purchase status.`}
       className={[styles.concierge_echo_in_0, "concierge-echo-in"].filter(Boolean).join(" ")}
     >
       <span aria-hidden className={styles.relative_1}>
@@ -221,7 +238,7 @@ function DeliveryDatePill({
           )}
         />
       </span>
-      <span className={styles.text_757575__3}>Arrives</span>
+      <span className={styles.text_757575__3}>{label}</span>
       <span className={styles._ml_0_5_4}>{date}</span>
     </button>
   );
@@ -322,6 +339,8 @@ export function ConciergeTurnShell({
   footnoteLead,
   footnoteInline = false,
   dateHolder,
+  arrivalDate,
+  dateLabel,
   callLabel,
   footerExtra,
   onContentShown,
@@ -409,6 +428,8 @@ export function ConciergeTurnShell({
           <div className={styles.mx_auto_10}>
             <DeliveryDatePill
               holder={turnDateHolder}
+              dateOverride={arrivalDate}
+              label={dateLabel}
               onClick={() => manage.setOpen(true)}
             />
             <MenuButton open={manage.open} onClick={() => manage.setOpen((v) => !v)} />
@@ -625,6 +646,7 @@ export function ConciergeTurnShell({
           onClose={() => manage.setOpen(false)}
           showVehicleIdentification={manageShowVehicleIdentification}
           dateHolder={turnDateHolder}
+          arrivalDate={arrivalDate}
         />
       ) : null}
       {callLabel ? (

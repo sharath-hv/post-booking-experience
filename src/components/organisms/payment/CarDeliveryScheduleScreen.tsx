@@ -30,8 +30,14 @@ import {
 } from "@/helpers/experience-flow";
 import { JOURNEY_PATHS } from "@/helpers/journey-routes";
 import {
+  TEMPORARY_REGISTRATION_QUERY,
+  TEMPORARY_REGISTRATION_VALUE,
+  isTemporaryRegistration,
+} from "@/helpers/journey-stage";
+import {
   clearLockedPickupDeliveryLine,
   formatPickupDeliveryLine,
+  pickupSlotArrivalShort,
   readLockedPickupSlot,
   writeLockedPickupDeliveryLine,
   type LockedPickupSlot,
@@ -160,6 +166,17 @@ function hrefWithSearch(path: string, searchParams: { toString(): string }) {
   return qs ? `${path}?${qs}` : path;
 }
 
+/** Same pickup page, with or without the issued registration number. */
+function hrefForRegistration(
+  searchParams: { toString(): string },
+  temporary: boolean,
+) {
+  const next = new URLSearchParams(searchParams.toString());
+  if (temporary) next.set(TEMPORARY_REGISTRATION_QUERY, TEMPORARY_REGISTRATION_VALUE);
+  else next.delete(TEMPORARY_REGISTRATION_QUERY);
+  return hrefWithSearch(JOURNEY_PATHS.delivery.schedule, next);
+}
+
 export function CarDeliveryScheduleScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -180,6 +197,8 @@ export function CarDeliveryScheduleScreen() {
       setWindowSlot(slot.timeRange);
       setScheduled(true);
     } else {
+      // Picker, not a locked slot — drop a leftover line so the menu keeps the delivery ETA.
+      clearLockedPickupDeliveryLine();
       setDay((current) =>
         current != null && nextDays.some((option) => option === current) ? current : nextDays[0]
       );
@@ -188,6 +207,7 @@ export function CarDeliveryScheduleScreen() {
   }, []);
 
   const days = flow === "standard" ? STANDARD_DAYS : EXPRESS_DAYS;
+  const temporaryRegistration = isTemporaryRegistration(searchParams);
 
   const pickupLine = useMemo(
     () => (day != null && windowSlot != null ? formatPickupDeliveryLine(day, windowSlot) : null),
@@ -229,7 +249,7 @@ export function CarDeliveryScheduleScreen() {
         key="schedule-locked"
         says={[
           `Locked: ${day}, ${windowSlot}.`,
-          "Your Creta will be ready at the dealership. I'll send the bay details the day before. It's been a pleasure, Sharath. Enjoy every kilometre.",
+          "Your Creta will be ready at the dealership. I'll send the bay details the day before.",
         ]}
         artifact={
           <div className={styles.artifactStack}>
@@ -262,7 +282,11 @@ export function CarDeliveryScheduleScreen() {
             </div>
           </div>
         }
-        timeSkip={{ label: "Start over", href: "/quote" }}
+        timeSkip={{
+          label: "Car delivered",
+          href: hrefWithSearch(JOURNEY_PATHS.delivery.delivered, searchParams),
+        }}
+        arrivalDate={pickupSlotArrivalShort(day)}
         onBack={onBackFromLocked}
       />
       </>
@@ -272,15 +296,30 @@ export function CarDeliveryScheduleScreen() {
   return (
     <ConciergeTurnShell
       key="schedule-picker"
-      says={[
-        "Your Creta is ready, Sharath.",
-        "Registered, insured, and ready to roll. Come collect it — pick a day and a window, and I'll have it waiting.",
-      ]}
+      says={
+        temporaryRegistration
+          ? [
+              "Your Creta is ready, Sharath.",
+              `The RTO has issued a temporary registration. Your final number will be ready within a month, and ${NAMED_DEALER_NAME} will share it with you.`,
+              "Come collect it — pick a day and a window, and I'll have it waiting.",
+            ]
+          : [
+              "Your Creta is ready, Sharath.",
+              "Registered, insured, and ready to roll. Come collect it — pick a day and a window, and I'll have it waiting.",
+            ]
+      }
       replies={replies}
       callLabel="Have a question?"
+      altTimeSkip={
+        temporaryRegistration
+          ? { label: "Number issued", href: hrefForRegistration(searchParams, false) }
+          : { label: "Temporary number", href: hrefForRegistration(searchParams, true) }
+      }
     >
       <div className={styles.pickerStack}>
-        <RegistrationNumber value={DEMO_VEHICLE_REGISTRATION_NO} />
+        {temporaryRegistration ? null : (
+          <RegistrationNumber value={DEMO_VEHICLE_REGISTRATION_NO} />
+        )}
         <div className={cn(styles.card, OVERLAY_GLASS_CARD_CLASS)}>
           <div className={styles.locationPanel}>
             <IconWell aria-hidden>
@@ -364,6 +403,7 @@ export function CarDeliveryRescheduleScreen() {
 
   return (
     <ConciergeTurnShell
+      arrivalDate={pickupSlotArrivalShort(current.day)}
       says={[
         "Let's move your pickup, Sharath.",
         `You're currently set for ${current.day}, ${current.timeRange}. Pick another day and window, and I'll update the dealership.`,

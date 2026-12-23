@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import shiviAvatar from "@/assets/Shivi small.png";
+import sidAvatar from "@/assets/Sid.png";
 import { cn } from "@/utils/utils";
 import styles from "./GetHelpPillButton.module.scss";
 
@@ -44,7 +44,7 @@ export function GetHelpPillButton({
         aria-hidden
       >
         <Image
-          src={shiviAvatar}
+          src={sidAvatar}
           alt=""
           fill
           className={styles.object_cover_0}

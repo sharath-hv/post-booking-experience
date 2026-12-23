@@ -139,7 +139,7 @@ export const VERIFY_IDENTITY_WORDS: TurnWords = {
 
 const EXPRESS_ARRIVAL: TurnWords = {
   says: [
-    "Hi Sharath, I'm Shivi. Your payment is in and your price is locked.",
+    "Hi Sharath, I'm Sid. Your payment is in and your price is locked.",
     "You're almost there. One short paperwork step comes next, then I can lock in your delivery date.",
     "Here's how the next few days look",
   ],
@@ -150,7 +150,7 @@ const EXPRESS_ARRIVAL: TurnWords = {
 
 const STANDARD_ARRIVAL: TurnWords = {
   says: [
-    "Hi Sharath, I'm Shivi. Your booking amount is in.",
+    "Hi Sharath, I'm Sid. Your booking amount is in.",
     "You're almost there. One short paperwork step comes next — then I'll get your Creta into the queue.",
     "Here's what happens next",
   ],
@@ -317,7 +317,7 @@ const EXPRESS_SCRIPT: Record<ConciergeMomentId, TurnWords> = {
       "Matching your Aadhaar details",
       "Checking your name and address",
     ],
-    workingDoneLabel: "Taking a bit longer. I'll let you know when they're through.",
+    workingDoneLabel: "Taking a bit longer. I'll let you know within 24 hours when they're through.",
     callLabel: "Want an update?",
     timeSkipLabel: "A little later",
   },

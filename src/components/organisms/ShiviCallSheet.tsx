@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-import shiviAvatar from "@/assets/Shivi image.png";
+import sidAvatar from "@/assets/Sid.png";
 import { PrimaryCta } from "@/components/atoms/cta/PrimaryCta";
 import { ModalFrame } from "@/components/molecules/modal/ModalFrame";
 import {
@@ -52,7 +52,7 @@ export function ShiviCallSheet({ open, onClose }: ShiviCallSheetProps) {
         <div className={styles.avatarWrap}>
           <div className={styles.relative_1}>
             <Image
-              src={shiviAvatar}
+              src={sidAvatar}
               alt=""
               fill
               className={styles.object_cover_2}
@@ -66,7 +66,7 @@ export function ShiviCallSheet({ open, onClose }: ShiviCallSheetProps) {
               styles.statusDot,
               isOnline ? styles.statusOnline : styles.statusOffline,
             )}
-            aria-label={isOnline ? "Shivi is online" : "Shivi is offline"}
+            aria-label={isOnline ? "Sid is online" : "Sid is offline"}
             title={
               isOnline
                 ? `Online · ${BUSINESS_HOURS_LABEL} IST`

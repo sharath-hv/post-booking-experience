@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback } from "react";
 
-import shiviAvatar from "@/assets/Shivi image.png";
+import sidAvatar from "@/assets/Sid.png";
 import { PrimaryCta } from "@/components/atoms/cta/PrimaryCta";
 import { ShiviIntroCoachmark } from "@/components/organisms/kyc/ShiviIntroCoachmark";
 import { BottomSheetPortal } from "@/components/atoms/sheet/BottomSheetPortal";
@@ -55,7 +55,7 @@ export function ShiviIntroBottomSheet({ open, onClose }: ShiviIntroBottomSheetPr
           <div className={styles.flex_0}>
             <div className={styles.relative_1}>
               <Image
-                src={shiviAvatar}
+                src={sidAvatar}
                 alt=""
                 fill
                 className={styles.object_cover_2}
@@ -72,7 +72,7 @@ export function ShiviIntroBottomSheet({ open, onClose }: ShiviIntroBottomSheetPr
               Hi {USER_NAME},
             </h2>
             <p className={styles.mt_2_4}>
-              Meet Shivi, your relationship manager. She will guide you through every step and is
+              Meet Sid, your relationship manager. She will guide you through every step and is
               always available if you need help.
             </p>
 

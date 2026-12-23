@@ -25,9 +25,9 @@ export const KYC_ASSETS = {
   insurancePremiumHero: asset("Insurance premium.svg"),
   /** Loan sanctioned / approved moment. */
   loanApprovedHero: asset("loan approved.svg"),
-  avatar: asset("Shivi image.png"),
+  avatar: asset("Sid.png"),
   /** Compact crop for nav “Get help” pill. */
-  avatarSmall: asset("Shivi small.png"),
+  avatarSmall: asset("Sid.png"),
   getHelp: asset("get help.svg"),
   onlineDot: asset("online.svg"),
   warning: asset("Warning.svg"),

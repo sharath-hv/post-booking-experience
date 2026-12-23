@@ -27,6 +27,12 @@ export function readLockedPickupDeliveryLine(): string | null {
 }
 
 /** Day and window behind {@link readLockedPickupDeliveryLine}. */
+/** "Sat 7 Jun" → "7 Jun", the Arrives pill form. */
+export function pickupSlotArrivalShort(day: string): string {
+  const match = day.trim().match(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(\d{1,2}\s+[A-Za-z]{3})$/i);
+  return match?.[1] ?? day.trim();
+}
+
 export function readLockedPickupSlot(): LockedPickupSlot | null {
   const line = readLockedPickupDeliveryLine();
   if (line == null || !line.startsWith("Pickup ")) return null;
@@ -39,10 +45,15 @@ export function readLockedPickupSlot(): LockedPickupSlot | null {
   return { day, timeRange };
 }
 
+function notifyPickupSlotChanged(): void {
+  window.dispatchEvent(new Event("pbe-pickup-slot"));
+}
+
 export function writeLockedPickupDeliveryLine(line: string): void {
   if (typeof window === "undefined") return;
   try {
     sessionStorage.setItem(PICKUP_DELIVERY_LINE_KEY, line);
+    notifyPickupSlotChanged();
   } catch {
     /* ignore quota / private mode */
   }
@@ -52,6 +63,7 @@ export function clearLockedPickupDeliveryLine(): void {
   if (typeof window === "undefined") return;
   try {
     sessionStorage.removeItem(PICKUP_DELIVERY_LINE_KEY);
+    notifyPickupSlotChanged();
   } catch {
     /* ignore */
   }

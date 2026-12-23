@@ -42,23 +42,44 @@ export function isVehicleIdentificationAvailable(pathname: string): boolean {
   return resolveJourneyStageIndex(pathname) >= 2;
 }
 
+/** Query flag for the temporary-registration pickup demo (`?registration=temporary`). */
+export const TEMPORARY_REGISTRATION_QUERY = "registration";
+export const TEMPORARY_REGISTRATION_VALUE = "temporary";
+
+export function isTemporaryRegistration(
+  search: { get(name: string): string | null } | null | undefined,
+): boolean {
+  return search?.get(TEMPORARY_REGISTRATION_QUERY) === TEMPORARY_REGISTRATION_VALUE;
+}
+
 /**
  * Registration (car) number appears only after RTO completes —
- * delivery-schedule turn and later.
+ * delivery-schedule turn and later. Hidden while the number is still temporary.
  */
-export function isVehicleRegistrationAvailable(pathname: string): boolean {
+export function isVehicleRegistrationAvailable(
+  pathname: string,
+  search?: { get(name: string): string | null } | null,
+): boolean {
+  if (isTemporaryRegistration(search)) return false;
   const path = normalizeAppPathname(pathname);
   return (
     path === "/delivery/schedule" ||
     path === JOURNEY_PATHS.delivery.scheduleReschedule ||
+    path === JOURNEY_PATHS.delivery.delivered ||
     path === "/payment/car-delivery-schedule" ||
     path.includes("car-delivery-schedule")
   );
 }
 
-/** 0 paperwork · 1 exact car · 2 money · 3 delivery. */
+/** The car has been handed over — menu and timeline close the journey. */
+export function isCarDelivered(pathname: string): boolean {
+  return normalizeAppPathname(pathname) === JOURNEY_PATHS.delivery.delivered;
+}
+
+/** 0 paperwork · 1 exact car · 2 money · 3 delivery · 4 delivered. */
 export function resolveJourneyStageIndex(pathname: string): number {
   const path = normalizeAppPathname(pathname);
+  if (path === JOURNEY_PATHS.delivery.delivered) return 4;
   if (
     path.includes("car-delivery") ||
     path.includes("insurance") ||
@@ -131,6 +152,12 @@ export function getDeliveryDateFull(flow?: ExperienceFlow): string {
   return splitBookingDeliveryLine(getBookingDeliveryLine(flow))?.date ?? "";
 }
 
+/** Keep the booking year's suffix when a locked slot replaces the estimate. */
+export function arrivalFullFromShort(short: string, flow?: ExperienceFlow): string {
+  const year = getDeliveryDateFull(flow).match(/'\d{2}$/)?.[0];
+  return year ? `${short} ${year}` : short;
+}
+
 function parseDeliveryDateLabel(dateLabel: string): Date | null {
   const match = dateLabel.trim().match(DELIVERY_DATE_LABEL);
   if (!match) return null;
@@ -175,7 +202,7 @@ const STEP_COPY: readonly StepCopy[] = [
     icon: "documents",
     title: "Paperwork",
     done: "Filed. Nothing more needed from you",
-    now: "Two minutes from you, Shivi files the rest",
+    now: "Two minutes from you, Sid files the rest",
     todo: "PAN and Aadhaar open the purchase in your name",
   },
   {
@@ -183,19 +210,19 @@ const STEP_COPY: readonly StepCopy[] = [
     title: "Your exact car",
     done: "Reserved and confirmed with our partner",
     now: "I'll update you as soon as I hear from our partner",
-    todo: "Shivi reserves your variant and colour with our partner",
+    todo: "Sid reserves your variant and colour with our partner",
   },
   {
     icon: "money",
     title: "The money plan",
     done: "Sorted. Payment's taken care of.",
     now: "Your delivery date locks the moment this is set",
-    todo: "Finance through Shivi or your own way, your pick",
+    todo: "Finance through Sid or your own way, your pick",
   },
   {
     icon: "delivery",
     title: "Collect your car",
-    done: "Collected. Enjoy the drive.",
+    done: "Delivered. Enjoy the drive.",
     now: "Insurance, RTO, then pickup at the dealership",
     todo: "", // filled with the live delivery line below
   },
@@ -210,7 +237,7 @@ function paperworkNowDetail(pathname: string): string {
   if (path === "/kyc/verification-failed") {
     return "Re-upload so I can try verifying again";
   }
-  return "Two minutes from you, Shivi files the rest";
+  return "Two minutes from you, Sid files the rest";
 }
 
 /** "Your exact car" step, `now` state — path-aware so copy matches the turn. */
@@ -323,6 +350,7 @@ export function getBookingStatusChipLabel(
   nowStepTitle?: string,
   pathname?: string,
 ): string {
+  if (pathname != null && isCarDelivered(pathname)) return "Delivered";
   if (dateHolder === "shivi") return "On track";
   const focus = pathname
     ? waitingFocusLabel(pathname, nowStepTitle)

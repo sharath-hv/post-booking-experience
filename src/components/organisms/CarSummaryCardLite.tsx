@@ -17,6 +17,11 @@ import {
   BookingCarCardBackdrop,
   BookingCarSummaryCardVisualStage,
 } from "@/components/molecules/card/CarContentCard";
+import {
+  getBookingDeliveryIconSrc,
+  getBookingDeliveryStripContainerClass,
+  getBookingDeliveryTextClass,
+} from "@/constants/experience-flow-content";
 import { cn } from "@/utils/utils";
 import styles from "./CarSummaryCardLite.module.scss";
 
@@ -70,8 +75,8 @@ export function CarSummaryCardLite({
   variant,
   colour,
   deliveryLine,
-  deliveryLineClassName = styles.textExpress,
-  deliveryStripClassName = styles.stripExpress,
+  deliveryLineClassName,
+  deliveryStripClassName,
   deliveryIconSrc,
   dealerName,
   dealerDetail,
@@ -82,6 +87,11 @@ export function CarSummaryCardLite({
   registrationNo,
 }: CarSummaryCardLiteProps) {
   const showHeroLayout = dealerName != null;
+  /** Purple is express only. Callers can still override a single turn. */
+  const resolvedLineClass = deliveryLineClassName ?? getBookingDeliveryTextClass();
+  const resolvedStripClass =
+    deliveryStripClassName ?? getBookingDeliveryStripContainerClass();
+  const resolvedIcon = deliveryIconSrc ?? getBookingDeliveryIconSrc();
 
   if (!showHeroLayout) {
     return (
@@ -153,25 +163,19 @@ export function CarSummaryCardLite({
           <div
             className={cn(
               styles.flex_76,
-              deliveryStripClassName,
-              deliveryLineClassName
+              resolvedStripClass,
+              resolvedLineClass
             )}
           >
-            {deliveryIconSrc ? (
-              <Image
-                src={deliveryIconSrc}
-                alt=""
-                width={14}
-                height={14}
-                className={styles.h_3_5_48}
-                unoptimized
-                aria-hidden
-              />
-            ) : (
-              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden className={styles.shrink_0_16}>
-                <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor" />
-              </svg>
-            )}
+            <Image
+              src={resolvedIcon}
+              alt=""
+              width={14}
+              height={14}
+              className={styles.h_3_5_48}
+              unoptimized
+              aria-hidden
+            />
             <span className={styles.text_xs_49}>{deliveryLine}</span>
           </div>
         ) : null}
@@ -186,8 +190,8 @@ export function CarSummaryCardLite({
       carVariant={variant}
       carColor={colour}
       deliveryLine={deliveryLine}
-      deliveryTextClass={deliveryLineClassName}
-      deliveryIconSrc={deliveryIconPath(deliveryIconSrc)}
+      deliveryTextClass={resolvedLineClass}
+      deliveryIconSrc={deliveryIconPath(resolvedIcon)}
       engineNo={engineNo}
       chassisNo={chassisNo}
       registrationNo={registrationNo}

@@ -15,11 +15,14 @@ import { IconWell } from "@/components/atoms/icon/IconWell";
 import { readExperienceFlow, type ExperienceFlow } from "@/helpers/experience-flow";
 import {
   downloadJourneyReceipt,
+  arrivalFullFromShort,
   getBookingStatusChipLabel,
   getDeliveryDateFull,
+  isCarDelivered,
   getJourneyReceipts,
   getJourneyStageSteps,
   isVehicleIdentificationAvailable,
+  isTemporaryRegistration,
   isVehicleRegistrationAvailable,
   type JourneyReceipt,
 } from "@/helpers/journey-stage";
@@ -42,6 +45,8 @@ export type ManageBookingZoomOverlayProps = {
   showVehicleIdentification?: boolean;
   /** Who the delivery date currently waits on — from the shell's turn. */
   dateHolder?: "you" | "shivi";
+  /** Locked pickup day in pill form — “7 Jun”. Replaces the journey estimate. */
+  arrivalDate?: string;
 };
 
 function ReceiptGlyph() {
@@ -70,23 +75,39 @@ export function ManageBookingZoomOverlay({
   onClose,
   showVehicleIdentification = false,
   dateHolder = "shivi",
+  arrivalDate,
 }: ManageBookingZoomOverlayProps) {
   const pathname = usePathname();
   const [flow, setFlow] = useState<ExperienceFlow | undefined>(undefined);
+  const [temporaryRegistration, setTemporaryRegistration] = useState(false);
 
   useEffect(() => {
     if (!mounted) return;
     setFlow(readExperienceFlow());
-  }, [mounted]);
+    setTemporaryRegistration(
+      isTemporaryRegistration(new URLSearchParams(window.location.search)),
+    );
+  }, [mounted, pathname]);
 
-  const steps = useMemo(() => getJourneyStageSteps(pathname, flow), [pathname, flow]);
+  const delivered = isCarDelivered(pathname);
+  const steps = useMemo(() => {
+    const base = getJourneyStageSteps(pathname, flow);
+    if (!delivered || arrivalDate == null) return base;
+    return base.map((step, index) =>
+      index === base.length - 1
+        ? { ...step, detail: `Delivered on ${arrivalDate}` }
+        : step,
+    );
+  }, [pathname, flow, delivered, arrivalDate]);
   const receipts = useMemo(() => getJourneyReceipts(pathname), [pathname]);
   const nowStep = steps.find((step) => step.status === "now");
-  const deliveryDate = getDeliveryDateFull(flow);
+  const deliveryDate = arrivalDate
+    ? arrivalFullFromShort(arrivalDate, flow)
+    : getDeliveryDateFull(flow);
   /** VIN from booking-confirmed onward — prop can force earlier for specific turns. */
   const showVin = showVehicleIdentification || isVehicleIdentificationAvailable(pathname);
   /** Car number only after RTO registration completes. */
-  const showReg = isVehicleRegistrationAvailable(pathname);
+  const showReg = isVehicleRegistrationAvailable(pathname) && !temporaryRegistration;
   const onReceiptDownload = useCallback((receipt: JourneyReceipt) => {
     downloadJourneyReceipt(receipt);
   }, []);
@@ -157,7 +178,7 @@ export function ManageBookingZoomOverlay({
               <div className={cn(styles.flex_21, OVERLAY_GLASS_CARD_CLASS)}>
                 <div className={styles.min_w_0_7}>
                   <p className={styles.text_xs_8}>
-                    Arriving
+                    {delivered ? "Delivered on" : "Arriving"}
                   </p>
                   <p className={styles.text_xl_9}>
                     {deliveryDate}

@@ -85,6 +85,8 @@ export const JOURNEY_PATHS = {
     schedule: "/delivery/schedule",
     /** Change a locked pickup — same picker, with the current slot. */
     scheduleReschedule: "/delivery/schedule/reschedule",
+    /** After the pickup slot — the Creta has been collected. */
+    delivered: "/delivery/delivered",
   },
 } as const;
 
