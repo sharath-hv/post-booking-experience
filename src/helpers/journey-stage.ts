@@ -382,27 +382,37 @@ export function getJourneyStageSteps(
 export type JourneyReceipt = {
   title: string;
   meta: string;
+  /** Glyph in the receipts list. Defaults to the invoice mark. */
+  icon?: "invoice" | "policy";
 };
 
-/** Paper trail by stage — what exists so far, oldest first. */
-export function getJourneyReceipts(pathname: string): JourneyReceipt[] {
+/**
+ * The policy document exists from the issued-cover turn onward.
+ * The pending turn is still waiting on the insurer, and the premium
+ * payment pages come before the policy is issued.
+ */
+export function isInsurancePolicyIssued(pathname: string): boolean {
   const path = normalizeAppPathname(pathname);
+  if (path === JOURNEY_PATHS.delivery.insurancePending) return false;
+  if (path === "/delivery" || path.startsWith("/delivery/")) return true;
+  return path.includes("car-delivery");
+}
+
+/** Paper trail by stage — newest document first. */
+export function getJourneyReceipts(pathname: string): JourneyReceipt[] {
   const stage = resolveJourneyStageIndex(pathname);
-  const receipts: JourneyReceipt[] = [
-    { title: "Booking amount receipt", meta: "₹10,000 · paid" },
-  ];
+  const receipts: JourneyReceipt[] = [];
+  if (isInsurancePolicyIssued(pathname)) {
+    receipts.push({
+      title: "Insurance policy",
+      meta: "ACKO Drive Shield · your cover",
+      icon: "policy",
+    });
+  }
   if (stage >= 2) {
     receipts.push({ title: "Proforma invoice", meta: "On-road price breakup" });
   }
-  // Policy only once the insurance / delivery chapter screens are in play —
-  // not merely because funds landed (stage 3).
-  // Issued policy only — the pending turn is still waiting on the insurer.
-  if (
-    (path.includes("car-delivery") || path.includes("insurance")) &&
-    path !== JOURNEY_PATHS.delivery.insurancePending
-  ) {
-    receipts.push({ title: "Insurance policy", meta: "ACKO Drive Shield · your cover" });
-  }
+  receipts.push({ title: "Booking amount receipt", meta: "₹10,000 · paid" });
   return receipts;
 }
 

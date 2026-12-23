@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import downloadIcon from "@/assets/Download.svg";
 import invoiceIcon from "@/assets/Invoice.svg";
+import policyIcon from "@/assets/Policy document.svg";
 
 import { PlanList } from "@/components/organisms/artifacts";
 import { DEMO_BOOKING_ID } from "@/constants/booking-car-card-content";
@@ -49,10 +50,10 @@ export type ManageBookingZoomOverlayProps = {
   arrivalDate?: string;
 };
 
-function ReceiptGlyph() {
+function ReceiptGlyph({ icon }: { icon?: "invoice" | "policy" }) {
   return (
     <Image
-      src={invoiceIcon}
+      src={icon === "policy" ? policyIcon : invoiceIcon}
       alt=""
       width={20}
       height={20}
@@ -241,7 +242,7 @@ export function ManageBookingZoomOverlay({
                             )}
                           >
                             <IconWell aria-hidden className={styles.receiptWell}>
-                              <ReceiptGlyph />
+                              <ReceiptGlyph icon={receipt.icon} />
                             </IconWell>
                             <span className={styles.min_w_0_13}>
                               <span className={styles.block_14}>
